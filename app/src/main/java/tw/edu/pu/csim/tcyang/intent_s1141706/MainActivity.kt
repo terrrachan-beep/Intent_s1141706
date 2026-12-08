@@ -1,28 +1,38 @@
 package tw.edu.pu.csim.tcyang.intent_s1141706
 
+import android.Manifest
 import android.app.SearchManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
+
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+
 import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.rememberPermissionState
+
 import tw.edu.pu.csim.tcyang.intent_s1141706.ui.theme.Intent_s1141706Theme
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,12 +50,18 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalPermissionsApi::class)
 
 @Composable
 fun MainScreen(modifier: Modifier = Modifier) {
 
     // 現在のContextを取得
     val context = LocalContext.current
+
+    // カメラの権限状態を管理
+    val cameraPermissionState = rememberPermissionState(
+        Manifest.permission.CAMERA
+    )
 
     Column(modifier = modifier) {
 
@@ -175,6 +191,24 @@ fun MainScreen(modifier: Modifier = Modifier) {
             context.startActivity(intent)
         }) {
             Text("開啟本 App 設定頁")
+        }
+
+        // カメラの権限確認
+        Spacer(modifier = Modifier.height(16.dp))
+
+        if (cameraPermissionState.status.isGranted) {
+
+            Text("✅ 權限已允許，可以使用相機！")
+
+        } else {
+
+            Button(
+                onClick = {
+                    cameraPermissionState.launchPermissionRequest()
+                }
+            ) {
+                Text("請求相機權限")
+            }
         }
 
 
